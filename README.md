@@ -1,230 +1,177 @@
-# DocuMind AI – Intelligent Document Assistant
+# 📚 DocuMind AI – Intelligent Document Assistant
 
-**An AI-powered PDF question-answering system built using Retrieval-Augmented Generation (RAG), LangChain, Hugging Face, FAISS, and Google Gemini.**
+<p align="center">
+  <strong>Ask Questions About Your PDFs and Get AI-Powered Answers with Source Citations.</strong>
+</p>
 
-DocuMind AI allows users to upload PDF documents, ask questions in natural language, and receive context-aware answers with source citations, page references, and relevant extracted PDF images.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12-blue?logo=python" alt="Python"/>
+  <img src="https://img.shields.io/badge/Streamlit-Framework-red?logo=streamlit" alt="Streamlit"/>
+  <img src="https://img.shields.io/badge/LangChain-RAG-green" alt="LangChain"/>
+  <img src="https://img.shields.io/badge/Google_Gemini-AI-purple?logo=google" alt="Google Gemini"/>
+  <img src="https://img.shields.io/badge/FAISS-Vector_Database-blue" alt="FAISS"/>
+  <img src="https://img.shields.io/badge/Hugging_Face-Embeddings-yellow?logo=huggingface" alt="Hugging Face"/>
+</p>
 
----
+## 1. Project Introduction
 
-## 1. System Architecture
+DocuMind AI is an intelligent PDF document assistant built using Retrieval-Augmented Generation (RAG). Users can upload PDF files, ask questions in natural language, and receive context-aware answers with document names, page references, and relevant extracted images.
 
-DocuMind AI follows a Retrieval-Augmented Generation (RAG) architecture consisting of three main components:
+## 2. Business Problem
 
-- **Document Ingestion:** Extracts, processes, and converts PDF content into vector embeddings.
-- **Retrieval and Generation:** Retrieves relevant document chunks and generates answers using Google Gemini.
-- **Presentation Layer:** Displays AI-generated answers, source citations, and extracted PDF images through Streamlit.
+Finding specific information in lengthy PDF documents is time-consuming. Manually reading documents to locate important details makes research and information retrieval difficult.
 
-### High-Level Architecture
+DocuMind AI simplifies this process through semantic search and AI-powered question answering.
 
-```mermaid
-flowchart TB
-    USER([User])
+## 3. Project Objectives
 
-    subgraph UI["Presentation Layer"]
-        STREAMLIT["Streamlit Application"]
-        UPLOAD["PDF Upload"]
-        QUERY["User Question"]
-        ANSWER["AI-Generated Answer"]
-        SOURCE["Source Citations"]
-        IMAGES["Extracted PDF Images"]
-    end
+- Upload and process multiple PDF documents.
+- Extract and split document text into chunks.
+- Generate embeddings for semantic search.
+- Retrieve relevant information using FAISS.
+- Generate document-based answers using Google Gemini.
+- Display source citations and relevant PDF images.
 
-    subgraph INGESTION["Document Ingestion"]
-        PDF["PDF Documents"]
-        LOADER["PyPDF Loader"]
-        SPLITTER["Text Splitter"]
-        EMBEDDINGS["Hugging Face Embeddings"]
-        FAISS["FAISS Vector Database"]
-    end
+## 4. Technology Stack
 
-    subgraph RAG["RAG Pipeline"]
-        QUERY_EMBED["Question Embedding"]
-        SEARCH["Semantic Similarity Search"]
-        CONTEXT["Retrieved Context"]
-        GEMINI["Google Gemini LLM"]
-    end
+- **Language:** Python
+- **Frontend:** Streamlit
+- **AI Model:** Google Gemini
+- **RAG Framework:** LangChain
+- **Embeddings:** Hugging Face Sentence Transformers
+- **Embedding Model:** `all-MiniLM-L6-v2`
+- **Vector Database:** FAISS
+- **PDF Processing:** PyPDF, PyMuPDF
+- **Environment Management:** Python-dotenv
+- **Testing:** Pytest
 
-    USER --> STREAMLIT
-    STREAMLIT --> UPLOAD
-    STREAMLIT --> QUERY
-
-    UPLOAD --> PDF
-    PDF --> LOADER
-    LOADER --> SPLITTER
-    SPLITTER --> EMBEDDINGS
-    EMBEDDINGS --> FAISS
-
-    QUERY --> QUERY_EMBED
-    QUERY_EMBED --> SEARCH
-    FAISS --> SEARCH
-    SEARCH --> CONTEXT
-    CONTEXT --> GEMINI
-
-    GEMINI --> ANSWER
-    SEARCH --> SOURCE
-    SOURCE --> IMAGES
-
-    ANSWER --> STREAMLIT
-    SOURCE --> STREAMLIT
-    IMAGES --> STREAMLIT
-```
-
----
-
-## 2. Document Ingestion Pipeline
-
-The ingestion pipeline processes uploaded PDF documents and prepares them for semantic search.
-
-### Workflow
+## 5. Architecture Diagram
 
 ```mermaid
 flowchart TD
-    A(["Upload PDF Documents"])
-    B["Load PDFs Using PyPDFLoader"]
-    C["Extract Text Page by Page"]
-    D["Preserve Source and Page Metadata"]
-    E["Split Text into Chunks"]
-    F["Generate Embeddings"]
-    G["Store Embeddings in FAISS"]
-    H(["Documents Ready for Retrieval"])
+    A[User] --> B[Streamlit Interface]
+    B --> C[Upload PDF Documents]
+    C --> D[PyPDF Document Loader]
+    D --> E[Text Extraction]
+    E --> F[Text Chunking]
+    F --> G[Hugging Face Embeddings]
+    G --> H[FAISS Vector Store]
 
-    A --> B --> C --> D --> E --> F --> G --> H
+    B --> I[User Question]
+    I --> J[Semantic Similarity Search]
+    H --> J
+    J --> K[Retrieve Relevant Chunks]
+    K --> L[Context Preparation]
+    L --> M[Google Gemini]
+    M --> N[AI-Generated Answer]
+    K --> O[Source Citations]
+    N --> P[Streamlit Results]
+    O --> P
+    Q[PyMuPDF Image Extraction] --> P
 ```
 
-### Processing Steps
+## 6. Dataset and Source
 
-1. Upload one or multiple PDF documents.
-2. Extract text from each PDF page using PyPDFLoader.
-3. Preserve document names and page numbers.
-4. Split extracted text using RecursiveCharacterTextSplitter.
-5. Generate vector embeddings using Hugging Face.
-6. Store document embeddings in FAISS.
+- **Input:** User-uploaded PDF documents.
+- **Supported Format:** PDF.
+- **Processing:** Text extraction, chunking, and embedding generation.
+- **Source:** Documents supplied by the user.
 
-**Output:** A searchable FAISS vector database containing document embeddings and metadata.
+## 7. Installation Instructions
 
----
+```bash
+git clone https://github.com/Narsimulu-G/DocuMind-AI.git
+cd DocuMind-AI
 
-## 3. RAG Question Answering Pipeline
+python -m venv venv
+venv\Scripts\activate
 
-The RAG pipeline retrieves relevant document information and generates answers using Google Gemini.
-
-### Workflow
-
-```mermaid
-flowchart TD
-    A(["User Enters a Question"])
-    B["Generate Question Embedding"]
-    C["FAISS Similarity Search"]
-    D["Retrieve Top 4 Relevant Chunks"]
-    E["Prepare Context with Metadata"]
-    F["Send Context and Question to Gemini"]
-    G["Generate AI Answer"]
-    H["Extract Response"]
-    I["Display Formatted Answer"]
-    J["Display Source Citations"]
-
-    A --> B --> C --> D --> E --> F --> G --> H
-    H --> I
-    D --> J
+pip install -r requirements.txt
 ```
 
-### Processing Steps
+Create a `.env` file in the project root:
 
-1. The user enters a natural language question.
-2. The question is converted into an embedding.
-3. FAISS searches for semantically relevant document chunks.
-4. The top four relevant chunks are retrieved.
-5. Retrieved content is combined into a contextual prompt.
-6. Google Gemini generates an answer using the retrieved context.
-7. Streamlit displays the formatted answer.
-8. Relevant document names and page references are displayed as citations.
-
-**Output:** Context-aware AI answers grounded in uploaded PDF documents.
-
----
-
-## 4. PDF Image Extraction Pipeline
-
-DocuMind AI also extracts embedded images from uploaded PDF documents using PyMuPDF.
-
-### Workflow
-
-```mermaid
-flowchart TD
-    A(["Uploaded PDF"])
-    B["Open PDF Using PyMuPDF"]
-    C["Iterate Through Pages"]
-    D["Identify Embedded Images"]
-    E["Extract Image Bytes"]
-    F["Associate Images with Document and Page"]
-    G["Match Retrieved Source Pages"]
-    H(["Display Relevant Images in Streamlit"])
-
-    A --> B --> C --> D --> E --> F --> G --> H
+```env
+GOOGLE_API_KEY=your_google_api_key
 ```
 
-### Processing Steps
+Run the application:
 
-1. Open uploaded PDF files using PyMuPDF.
-2. Identify embedded images on individual pages.
-3. Extract image bytes and file extensions.
-4. Associate extracted images with document names and page numbers.
-5. Match images with retrieved source pages.
-6. Display relevant images alongside AI-generated answers.
-
-**Output:** Relevant extracted PDF images displayed with their corresponding source pages.
-
----
-
-## 5. Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Python 3.12 | Core programming |
-| LangChain | RAG orchestration |
-| Google Gemini | LLM-based answer generation |
-| Hugging Face | Text embeddings |
-| Sentence Transformers | Embedding model |
-| FAISS | Vector storage and similarity search |
-| PyPDF | PDF text extraction |
-| PyMuPDF | PDF image extraction |
-| Streamlit | User interface |
-
-**Embedding Model:** `sentence-transformers/all-MiniLM-L6-v2`
-
-**LLM:** `gemini-3.5-flash-lite`
-
----
-
-## Project Workflow
-
-```mermaid
-flowchart TB
-    A(["Upload PDF Documents"])
-    B["Document Processing"]
-    C["Text Extraction and Chunking"]
-    D["Embedding Generation"]
-    E["FAISS Vector Storage"]
-    F(["User Asks Question"])
-    G["Semantic Retrieval"]
-    H["Context Preparation"]
-    I["Google Gemini"]
-    J["AI-Generated Answer"]
-    K["Source Citations"]
-    L["Relevant PDF Images"]
-    M(["Streamlit Results"])
-
-    A --> B --> C --> D --> E
-    E --> F
-    F --> G --> H --> I
-    I --> J
-    G --> K
-    K --> L
-    J --> M
-    K --> M
-    L --> M
+```bash
+streamlit run app.py
 ```
 
+## 8. Implementation Details
+
+- Multiple PDF upload through Streamlit.
+- PDF text extraction using PyPDFLoader.
+- Text splitting using RecursiveCharacterTextSplitter.
+- Embedding generation using Hugging Face.
+- Vector storage and similarity search using FAISS.
+- Retrieval of the top four relevant document chunks.
+- Context-based answer generation using Google Gemini.
+- Source document and page references.
+- PDF image extraction using PyMuPDF.
+- Session-based document and chat management.
+
+## 9. Evaluation Metrics
+
+The project can be evaluated using:
+
+- PDF text extraction correctness.
+- Document chunking and metadata preservation.
+- Retrieval relevance.
+- Answer relevance to retrieved context.
+- Source citation correctness.
+- Application functionality and response reliability.
+
+Run tests:
+
+```bash
+pytest -v
+```
+
+## 10. Screenshots and Demo
+
+Add application screenshots to a `screenshots/` folder.
+
+```markdown
+![DocuMind Dashboard](screenshots/dashboard.png)
+![Document Q&A](screenshots/document-qa.png)
+```
+
+- **GitHub:** [DocuMind AI Repository](https://github.com/Narsimulu-G/DocuMind-AI)
+- **Live Demo:** Coming Soon
+
+## 11. Limitations and Future Improvements
+
+**Current Limitations**
+
+- Supports PDF documents only.
+- Requires a Google Gemini API key.
+- Uses an in-session FAISS vector store.
+- Answer quality depends on document content and retrieval relevance.
+
+**Future Improvements**
+
+- Support DOCX and TXT documents.
+- Persistent vector database storage.
+- Conversation history and document management.
+- Advanced retrieval techniques such as MMR.
+- Document summarization and comparison.
+- Improved evaluation using retrieval and answer-quality metrics.
+
 ---
 
-**DocuMind AI – Making Document Intelligence Smarter with RAG and Large Language Models.**
+## Author
+
+**Gathpa Narsimulu**
+
+Data Analyst | Python Developer | AI/ML Enthusiast
+
+- GitHub: https://github.com/Narsimulu-G
+- LinkedIn: https://linkedin.com/in/g-narsimulu
+
+<p align="center">
+  <strong>DocuMind AI – Turn Your Documents into Knowledge.</strong>
+</p>
