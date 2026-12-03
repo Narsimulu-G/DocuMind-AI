@@ -1,20 +1,10 @@
-# Virtual environment
-venv/
-.venv/
 
-# Environment variables
 .env
+.env.*
+!.env.example
 
-# Python cache
+venv/
 __pycache__/
 *.pyc
-
-# Testing
 .pytest_cache/
-
-# Streamlit
-.streamlit/secrets.toml
-
-# Generated data
-data/uploads/
-data/faiss_index/
+.vscode/

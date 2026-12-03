@@ -29,7 +29,13 @@ def answer_question(vector_db, question):
 
     # Step 3: Check API key
 
-    google_api_key = os.getenv("GOOGLE_API_KEY")
+    import streamlit as st
+
+    google_api_key = (
+        
+        os.getenv("GOOGLE_API_KEY")
+        or st.secrets.get("GOOGLE_API_KEY")
+)
 
     if not google_api_key:
         raise ValueError("GOOGLE_API_KEY is missing.")
